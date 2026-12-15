@@ -12,9 +12,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: unzip -q ExpenseTracker-android.zip
-      - run: cd ExpenseTracker && gradle assembleDebug
+      - name: Unpack and build
+        run: |
+          ls -R | head -40
+          if [ ! -f settings.gradle.kts ]; then
+            unzip -q "$(find . -name '*.zip' | head -1)" -d proj
+          fi
+          cd "$(dirname "$(find . -name settings.gradle.kts | head -1)")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: expenses-debug-apk
-          path: ExpenseTracker/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app-debug.apk"
